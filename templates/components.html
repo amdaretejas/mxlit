@@ -1,0 +1,71 @@
+{% macro render_component(comp) %}
+
+    {% if comp.type == "title" %}
+        <h1>{{ comp.text }}</h1>
+
+    {% elif comp.type == "text" %}
+        <p>{{ comp.text }}</p>
+
+    {% elif comp.type == "button" %}
+        <form method="post">
+            <button name="{{ comp.key }}" value="true">
+                {{ comp.label }}
+            </button>
+        </form>
+
+    {% elif comp.type == "input" %}
+        <form method="post">
+            <label>{{ comp.label }}</label>
+            <input name="{{ comp.key }}" value="{{ comp.value }}" />
+        </form>
+
+    {% elif comp.type == "container" %}
+        <div style="border:1px solid #ccc; padding:10px;">
+            {% for child in comp.children %}
+                {{ render_component(child) }}
+            {% endfor %}
+        </div>
+
+    {% elif comp.type == "success" %}
+        <div class="success">{{ comp.msg }}</div>
+
+    {% elif comp.type == "slider" %}
+        <form method="post">
+            <label>{{ comp.label }}: {{ comp.value }}</label><br>
+            <input type="range" name="{{ comp.key }}"
+                value="{{ comp.value }}"
+                min="{{ comp.min }}" max="{{ comp.max }}"
+                onchange="this.form.submit()" />
+        </form>
+    {% elif comp.type == "container" %}
+        <div class="card">
+            {% for child in comp.children %}
+                {{ render_component(child) }}
+            {% endfor %}
+        </div>
+
+    {% elif comp.type == "column" %}
+        <div style="display:flex; gap:10px;">
+            {% for child in comp.children %}
+                <div style="flex:1;">
+                    {{ render_component(child) }}
+                </div>
+            {% endfor %}
+        </div>
+
+    {% elif comp.type == "expander" %}
+        <details>
+            <summary>{{ comp.label }}</summary>
+            {% for child in comp.children %}
+                {{ render_component(child) }}
+            {% endfor %}
+        </details>
+
+        {% endif %}
+
+{% endmacro %}
+
+
+{% for comp in components %}
+    {{ render_component(comp) }}
+{% endfor %}
